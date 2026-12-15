@@ -211,6 +211,17 @@ function buildLowTokenPayload({
     },
   });
 
+  const baseUrl = (process.env.BASE_URL || '').trim();
+  if (baseUrl) {
+    blocks.push({ type: 'divider' });
+    blocks.push({
+      type: 'context',
+      elements: [
+        { type: 'mrkdwn', text: `<${baseUrl}|⚙️ Configure schedule>` },
+      ],
+    });
+  }
+
   return { blocks };
 }
 
