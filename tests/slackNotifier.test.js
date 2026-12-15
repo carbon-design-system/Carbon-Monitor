@@ -663,6 +663,39 @@ async function main() {
     );
   });
 
+  await test('low-balance alert ends with the digest Configure schedule footer only when BASE_URL is set', () => {
+    const opts = {
+      percentRemaining: 8,
+      threshold: 10,
+      repo: REPO,
+      isReminder: true,
+      agent: 'bob',
+    };
+    const saved = process.env.BASE_URL;
+    try {
+      process.env.BASE_URL = 'https://monitor.example.com';
+      const blocks = lowBlocks(opts);
+      assert.deepStrictEqual(blocks.slice(-2), [
+        { type: 'divider' },
+        {
+          type: 'context',
+          elements: [
+            {
+              type: 'mrkdwn',
+              text: '<https://monitor.example.com|⚙️ Configure schedule>',
+            },
+          ],
+        },
+      ]);
+
+      delete process.env.BASE_URL;
+      assert.ok(!lowBlocks(opts).some((b) => b.type === 'context'));
+    } finally {
+      if (saved === undefined) delete process.env.BASE_URL;
+      else process.env.BASE_URL = saved;
+    }
+  });
+
   await test('low-balance alert for Claude names the budget and the variable to raise', () => {
     const blocks = lowBlocks({
       percentRemaining: 6.5,
